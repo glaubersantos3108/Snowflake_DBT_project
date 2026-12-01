@@ -1,0 +1,156 @@
+version: 2
+
+sources:
+  - name: northwind
+    description: Dados brutos do Northwind (vendas, clientes, produtos e logística) carregados no Snowflake.
+    database: DBT_PROJECT        # ajuste se as tabelas estiverem em outro database
+    schema: PUBLIC_SEEDS      # <-- troque pelo schema onde as tabelas estão
+    tables:
+      - name: categories
+        identifier: CATEGORIES
+        description: "Categorias de produtos (ex.: bebidas, laticínios). Tabela de domínio ligada a products por category_id. Contém imagem binária (picture)."
+        columns:
+          - name: category_id
+          - name: category_name
+          - name: description
+          - name: picture
+      - name: customers
+        identifier: CUSTOMERS
+        description: "Clientes que fazem pedidos. Um registro por cliente, com dados cadastrais de empresa, contato e endereço."
+        columns:
+          - name: customer_id
+          - name: company_name
+          - name: contact_name
+          - name: contact_title
+          - name: address
+          - name: city
+          - name: region
+          - name: postal_code
+          - name: country
+          - name: phone
+          - name: fax
+      - name: customer_customer_demo
+        identifier: CUSTOMER_CUSTOMER_DEMO
+        description: "Tabela associativa entre clientes e tipos demográficos (customers x customer_demographics). Chave composta: customer_id + customer_type_id."
+        columns:
+          - name: customer_id
+          - name: customer_type_id
+      - name: customer_demographics
+        identifier: CUSTOMER_DEMOGRAPHICS
+        description: "Catálogo de tipos/segmentos demográficos de clientes, com a descrição de cada tipo."
+        columns:
+          - name: customer_type_id
+          - name: customer_desc
+      - name: employees
+        identifier: EMPLOYEES
+        description: "Funcionários da empresa, que registram os pedidos. Possui autorrelacionamento hierárquico via reports_to (gestor direto). Contém foto binária (photo) e observações em texto livre."
+        columns:
+          - name: employee_id
+          - name: last_name
+          - name: first_name
+          - name: title
+          - name: title_of_courtesy
+          - name: birth_date
+          - name: hire_date
+          - name: address
+          - name: city
+          - name: region
+          - name: postal_code
+          - name: country
+          - name: home_phone
+          - name: extension
+          - name: photo
+          - name: notes
+          - name: reports_to
+          - name: photo_path
+      - name: employee_territories
+        identifier: EMPLOYEE_TERRITORIES
+        description: "Tabela associativa entre funcionários e territórios de atuação (employees x territories). Chave composta: employee_id + territory_id."
+        columns:
+          - name: employee_id
+          - name: territory_id
+      - name: orders
+        identifier: ORDERS
+        description: "Cabeçalho dos pedidos: um registro por pedido, com cliente, funcionário responsável, datas (pedido, exigida, envio), transportadora (ship_via), frete e endereço de entrega."
+        columns:
+          - name: order_id
+          - name: customer_id
+          - name: employee_id
+          - name: order_date
+          - name: required_date
+          - name: shipped_date
+          - name: ship_via
+          - name: freight
+          - name: ship_name
+          - name: ship_address
+          - name: ship_city
+          - name: ship_region
+          - name: ship_postal_code
+          - name: ship_country
+      - name: order_details
+        identifier: ORDER_DETAILS
+        description: "Itens dos pedidos: um registro por produto dentro de cada pedido (grão: order_id + product_id). Guarda preço unitário praticado, quantidade e desconto. É a base para o cálculo de receita."
+        columns:
+          - name: order_id
+          - name: product_id
+          - name: unit_price
+          - name: quantity
+          - name: discount
+      - name: products
+        identifier: PRODUCTS
+        description: "Catálogo de produtos, com fornecedor, categoria, preço de tabela, estoque, quantidade em pedido, ponto de reposição e indicador de descontinuado."
+        columns:
+          - name: product_id
+          - name: product_name
+          - name: supplier_id
+          - name: category_id
+          - name: quantity_per_unit
+          - name: unit_price
+          - name: units_in_stock
+          - name: units_on_order
+          - name: reorder_level
+          - name: discontinued
+      - name: region
+        identifier: REGION
+        description: "Regiões comerciais que agrupam territórios de vendas. Tabela de domínio pequena."
+        columns:
+          - name: region_id
+          - name: region_description
+      - name: shippers
+        identifier: SHIPPERS
+        description: "Transportadoras que entregam os pedidos. Referenciada por orders.ship_via."
+        columns:
+          - name: shipper_id
+          - name: company_name
+          - name: phone
+      - name: suppliers
+        identifier: SUPPLIERS
+        description: "Fornecedores dos produtos, com dados cadastrais de empresa, contato, endereço e site."
+        columns:
+          - name: supplier_id
+          - name: company_name
+          - name: contact_name
+          - name: contact_title
+          - name: address
+          - name: city
+          - name: region
+          - name: postal_code
+          - name: country
+          - name: phone
+          - name: fax
+          - name: homepage
+      - name: territories
+        identifier: TERRITORIES
+        description: "Territórios de vendas, cada um vinculado a uma região (region_id). Relaciona-se a funcionários via employee_territories."
+        columns:
+          - name: territory_id
+          - name: territory_description
+          - name: region_id
+      - name: us_states
+        identifier: US_STATES
+        description: "Tabela de referência dos estados dos EUA, com nome, sigla e região geográfica. Lookup auxiliar sem vínculo direto com as demais tabelas."
+        columns:
+          - name: state_id
+          - name: state_name
+          - name: state_abbr
+          - name: state_region
