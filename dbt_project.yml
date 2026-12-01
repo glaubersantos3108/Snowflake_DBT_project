@@ -3,3 +3,33 @@ version: '1.0.0'
 profile: 'Snowflake_DBT_project'
 
 model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  Snowflake_DBT_project:
+    staging:
+      +schema: staging
+      +materialized: table
+      +tags: ['staging']
+
+    intermediate:
+      +materialized: ephemeral
+      +tags: ['intermediate']
+
+    marts:
+      +schema: marts
+      +materialized: table
+      +tags: ['marts']
+
+seeds:
+  Snowflake_DBT_project:
+    +schema: seeds
+    +tags: ['seeds']
