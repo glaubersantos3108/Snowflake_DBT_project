@@ -1,3 +1,7 @@
+config(
+    tags=['comercial']
+)
+
 WITH orders AS (
     SELECT
      ORDER_ID
