@@ -1,6 +1,8 @@
-config(
-    tags=['comercial']
-)
+{{
+    config(
+        tags=['comercial']
+    )
+}}
 
 WITH orders AS (
     SELECT
